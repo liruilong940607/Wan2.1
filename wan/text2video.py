@@ -4,6 +4,7 @@ import logging
 import math
 import os
 import random
+import time
 import sys
 import types
 from contextlib import contextmanager
@@ -229,6 +230,10 @@ class WanT2V:
 
             arg_c = {'context': context, 'seq_len': seq_len}
             arg_null = {'context': context_null, 'seq_len': seq_len}
+            print("timesteps: ", timesteps)
+
+            torch.cuda.synchronize()
+            tic = time.time()
 
             for _, t in enumerate(tqdm(timesteps)):
                 latent_model_input = latents
@@ -252,6 +257,10 @@ class WanT2V:
                     return_dict=False,
                     generator=seed_g)[0]
                 latents = [temp_x0.squeeze(0)]
+            
+            torch.cuda.synchronize()
+            toc = time.time()
+            print("time: ", toc - tic) # time:  66.4271285533905
 
             x0 = latents
             if offload_model:
